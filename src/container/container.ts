@@ -17,6 +17,8 @@ import { PaymentMethodRegistry } from '../payments/PaymentMethodRegistry';
 import { NotificationService } from '../services/NotificationService';
 import { OrderService } from '../services/OrderService';
 import { OrderController } from '../controllers/OrderController';
+import { IOrderQueue } from '../filas/IOrderQueue';
+import { RedisOrderQueue } from '../filas/RedisOrderQueue';
 
 const isTest = process.env.APP_ENV === 'test';
 
@@ -32,12 +34,12 @@ if (isTest) {
   container.bind<IOrderRepository>(TYPES.OrderRepository).to(PrismaOrderRepository).inSingletonScope();
   container.bind<IMailProvider>(TYPES.MailProvider).to(EtherealMailProvider).inSingletonScope();
 }
-
 container.bind<IPaymentMethod>(TYPES.PaymentMethod).to(CreditCardPayment);
 container.bind<IPaymentMethod>(TYPES.PaymentMethod).to(DebitCardPayment);
 container.bind<IPaymentMethod>(TYPES.PaymentMethod).to(PixPayment);
 container.bind(PaymentMethodRegistry).toSelf().inSingletonScope();
 
+container.bind<IOrderQueue>(TYPES.OrderQueue).to(RedisOrderQueue).inSingletonScope();
 container.bind(NotificationService).toSelf();
 container.bind(OrderService).toSelf();
 container.bind(OrderController).toSelf();
